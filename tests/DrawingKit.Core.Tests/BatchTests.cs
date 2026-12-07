@@ -72,6 +72,28 @@ public sealed class BatchTests
     }
 
     [Fact]
+    public void ADocumentWhoseNameCannotBeReadIsReportedAndTheBatchContinues()
+    {
+        var transactions = new List<FakeTransaction>();
+
+        var results = Batch.Run(
+            new[] { "nameless", "second" },
+            document => document == "nameless" ? throw new InvalidOperationException("DisplayName failed") : document,
+            _ =>
+            {
+                var transaction = new FakeTransaction();
+                transactions.Add(transaction);
+                return transaction;
+            },
+            _ => { });
+
+        Assert.Equal("?", results[0].Document);
+        Assert.Equal("DisplayName failed", results[0].Error);
+        Assert.Null(results[1].Error);
+        Assert.Equal(1, transactions[0].Commits);
+    }
+
+    [Fact]
     public void ATransactionThatCannotStartIsReportedAndSkipped()
     {
         var transactions = new List<FakeTransaction>();

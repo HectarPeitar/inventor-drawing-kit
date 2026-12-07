@@ -29,10 +29,13 @@ public static class Batch
         var results = new List<DocumentResult>();
         foreach (var document in documents)
         {
-            var name = nameOf(document);
+            // Reading a document's name is itself a document read (DisplayName can throw on a model
+            // that will not open), so it belongs inside the per-document try.
+            var name = "?";
             ITransaction? transaction = null;
             try
             {
+                name = nameOf(document);
                 transaction = beginTransaction(document);
                 work(document);
                 transaction.Commit();

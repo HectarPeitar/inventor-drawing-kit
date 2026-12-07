@@ -32,7 +32,7 @@ public class StandardAddInServer : ApplicationAddInServer
     {
         _application = addInSiteObject.Application;
 
-        var settings = LoadSettings(out var settingsProblem);
+        var settings = LoadOrCreateSettings(out var settingsProblem);
         _log = new Log(settings.LogFolder);
         _log.Write($"Activated (first time: {firstTime}) in Inventor {_application.SoftwareVersion.DisplayName}");
         if (settingsProblem != null)
@@ -58,7 +58,7 @@ public class StandardAddInServer : ApplicationAddInServer
 
     public object Automation => null!;
 
-    private static Settings LoadSettings(out string? problem)
+    private static Settings LoadOrCreateSettings(out string? problem)
     {
         problem = null;
         try

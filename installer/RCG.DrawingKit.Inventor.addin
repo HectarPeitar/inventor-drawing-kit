@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Addin Type="Standard">
-  <!-- The installer replaces %ASSEMBLY% with the full path of DrawingKit.AddIn.dll.
+  <!-- The installer fills the placeholder below with the full path of DrawingKit.AddIn.dll.
        ClassId and ClientId must match [Guid] on StandardAddInServer and the clsid in
        DrawingKit.AddIn.X.manifest; a mismatched GUID is the classic add-in that lists but never loads. -->
   <ClassId>{0c0bf01a-0649-49bd-881d-f36d44815be1}</ClassId>

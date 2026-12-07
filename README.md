@@ -23,7 +23,7 @@ other releases are not tested.
 ## Install
 
 There is no download yet: the first function ships with the first release. CI already builds the
-installer, so the install and uninstall are checked before that release goes out.
+installer, so the install and uninstall are checked before that release goes out. When it does:
 
 1. Close Inventor.
 2. Run `inventor-drawing-kit-setup-<build>.exe` from the [latest release](https://github.com/HectarPeitar/inventor-drawing-kit/releases).

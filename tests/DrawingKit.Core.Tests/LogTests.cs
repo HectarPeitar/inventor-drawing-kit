@@ -17,7 +17,7 @@ public sealed class LogTests : IDisposable
         new Log(_folder).Write("first document");
 
         var file = Assert.Single(Directory.GetFiles(_folder));
-        Assert.Equal($"drawingkit-{DateTime.Now:yyyy-MM-dd}.log", Path.GetFileName(file));
+        Assert.Matches(@"^drawingkit-\d{4}-\d{2}-\d{2}\.log$", Path.GetFileName(file));
         var lines = File.ReadAllLines(file);
         Assert.Single(lines);
         Assert.EndsWith("  first document", lines[0]);

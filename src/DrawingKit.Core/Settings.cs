@@ -48,7 +48,7 @@ public sealed class Settings
                 ?? throw new SettingsException($"{Path.GetFileName(path)} is empty; expected a JSON object");
             if (string.IsNullOrWhiteSpace(settings.LogFolder))
             {
-                settings.LogFolder = new Settings().LogFolder;
+                settings.LogFolder = Path.Combine(DefaultFolder, "logs");
             }
 
             return settings;
