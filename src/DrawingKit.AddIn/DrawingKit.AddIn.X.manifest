@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+
+  <assemblyIdentity name="DrawingKit.AddIn" version="1.0.0.0"></assemblyIdentity>
+
+  <clrClass clsid="{0c0bf01a-0649-49bd-881d-f36d44815be1}" progid="DrawingKit.AddIn.StandardAddInServer" threadingModel="Both" name="DrawingKit.AddIn.StandardAddInServer" runtimeVersion=""></clrClass>
+
+  <file name="DrawingKit.AddIn.dll" hashalg="SHA1"></file>
+
+</assembly>

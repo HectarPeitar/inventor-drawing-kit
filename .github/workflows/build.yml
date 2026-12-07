@@ -1,0 +1,55 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Core references nothing from Autodesk
+        shell: bash
+        run: |
+          if grep -ri autodesk src/DrawingKit.Core; then
+            echo "::error::DrawingKit.Core must not reference Autodesk."
+            exit 1
+          fi
+
+      - name: Build the solution
+        run: dotnet build DrawingKit.sln -c Release
+
+      - name: Test Core
+        run: dotnet test tests/DrawingKit.Core.Tests -c Release --no-build
+
+      - name: Publish the add-in
+        run: dotnet publish src/DrawingKit.AddIn -c Release -o publish
+
+      - name: Installer and release zip
+        shell: pwsh
+        run: |
+          $stamp = "$(Get-Date -Format 'yyyy.MM.dd').$env:GITHUB_RUN_NUMBER"
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DBuildStamp=$stamp" installer\drawingkit.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $zip = "dist\inventor-drawing-kit-$stamp.zip"
+          Compress-Archive -Path "dist\inventor-drawing-kit-setup-$stamp.exe", "README.md", "LICENSE" -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          Write-Host "SHA-256 $hash  $zip"
+          "### SHA-256`n`n``$hash``  $zip" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventor-drawing-kit
+          path: dist/*.zip
+          if-no-files-found: error

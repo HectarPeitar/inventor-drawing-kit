@@ -1,0 +1,122 @@
+using System.Runtime.InteropServices;
+using DrawingKit.Core;
+using Inventor;
+
+namespace DrawingKit.AddIn;
+
+/// <summary>
+/// The thin Inventor adapter: activation, the ribbon shell and the log. Every function lands as a
+/// button on the Drawings panel, but the function logic belongs in DrawingKit.Core.
+/// </summary>
+// The GuidAttribute form takes the raw GUID; ClientId carries the braces Inventor expects.
+[Guid("0c0bf01a-0649-49bd-881d-f36d44815be1")]
+[ComVisible(true)]
+public class StandardAddInServer : ApplicationAddInServer
+{
+    /// <summary>Must match ClassId and ClientId in RCG.DrawingKit.Inventor.addin.</summary>
+    public const string ClientId = "{0c0bf01a-0649-49bd-881d-f36d44815be1}";
+
+    private const string TabName = "RCG";
+    private const string TabInternalName = "DrawingKitTab";
+    private const string PanelName = "Drawings";
+    private const string PanelInternalName = "DrawingKitDrawingsPanel";
+
+    // The kit works on parts and assemblies, and F3 makes drawings. ZeroDoc keeps the tab visible
+    // with nothing open, which is where a clean-profile install is checked.
+    private static readonly string[] RibbonContexts = { "ZeroDoc", "Part", "Assembly", "Drawing" };
+
+    private Application? _application;
+    private Log? _log;
+
+    public void Activate(ApplicationAddInSite addInSiteObject, bool firstTime)
+    {
+        _application = addInSiteObject.Application;
+
+        var settings = LoadSettings(out var settingsProblem);
+        _log = new Log(settings.LogFolder);
+        _log.Write($"Activated (first time: {firstTime}) in Inventor {_application.SoftwareVersion.DisplayName}");
+        if (settingsProblem != null)
+        {
+            _log.Write($"settings: {settingsProblem}");
+        }
+
+        AddRibbon();
+    }
+
+    public void Deactivate()
+    {
+        RemoveRibbon();
+        _log?.Write("Deactivated");
+        _application = null;
+    }
+
+    /// <summary>Reached only by the older dispatch path; logged so a routing change cannot look like a dead button.</summary>
+    public void ExecuteCommand(int commandID)
+    {
+        _log?.Write($"ExecuteCommand called with commandID={commandID}; OnExecute did not fire");
+    }
+
+    public object Automation => null!;
+
+    private static Settings LoadSettings(out string? problem)
+    {
+        problem = null;
+        try
+        {
+            var settings = Settings.Load(Settings.DefaultPath);
+            if (!System.IO.File.Exists(Settings.DefaultPath))
+            {
+                settings.Save(Settings.DefaultPath);
+            }
+
+            return settings;
+        }
+        catch (Exception ex)
+        {
+            // The add-in must load even with an unreadable settings file; the log names the reason.
+            problem = ex.Message;
+            return new Settings();
+        }
+    }
+
+    private void AddRibbon()
+    {
+        // A rebuild that lands while Inventor still holds the tab, or a re-activation in the same
+        // session, trips a duplicate internal name — so clear it first.
+        RemoveRibbon();
+
+        foreach (var context in RibbonContexts)
+        {
+            try
+            {
+                var ribbon = _application!.UserInterfaceManager.Ribbons[context];
+                var tab = ribbon.RibbonTabs.Add(TabName, TabInternalName, ClientId, "");
+                tab.RibbonPanels.Add(PanelName, PanelInternalName, ClientId, "");
+            }
+            catch (Exception ex)
+            {
+                _log?.Write($"ribbon {context}: {ex.Message}");
+            }
+        }
+    }
+
+    private void RemoveRibbon()
+    {
+        if (_application == null)
+        {
+            return;
+        }
+
+        foreach (var context in RibbonContexts)
+        {
+            try
+            {
+                _application.UserInterfaceManager.Ribbons[context].RibbonTabs[TabInternalName].Delete();
+            }
+            catch
+            {
+                // No tab from a previous activation: the normal case on first run.
+            }
+        }
+    }
+}
