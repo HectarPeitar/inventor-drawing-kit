@@ -16,14 +16,6 @@
 
   <ItemGroup>
     <PackageReference Include="Autodesk.Inventor.Sdk" Version="2.0.3" />
-    <!-- The 2026 interop references stdole 7; this is Microsoft's modern stdole build. It must sit
-         next to the add-in or the first ribbon button fails to bind its IPictureDisp parameters.
-         ExcludeAssets keeps the package's Visual Studio dependencies out of the install. -->
-    <PackageReference Include="stdole" Version="18.12.1603" GeneratePathProperty="true" ExcludeAssets="all" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="$(Pkgstdole)\lib\netstandard2.0\stdole.dll" Link="stdole.dll" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\DrawingKit.Core\DrawingKit.Core.csproj" />
   </ItemGroup>
 </Project>

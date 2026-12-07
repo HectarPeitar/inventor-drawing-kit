@@ -86,6 +86,7 @@ adapter that talks to Inventor.
 ## Licence
 
 Apache-2.0; see [LICENSE](LICENSE). `Autodesk.Inventor.Interop.dll` is © Autodesk and is redistributed
-under the licence of the Autodesk Inventor SDK package it is built from.
+under the licence of the Autodesk Inventor SDK package it is built from. The interop's `stdole`
+dependency is loaded from Inventor's own `Bin` folder and is not redistributed.
 
 Built by [RCG Solutions](https://rcg-solutions.com/).

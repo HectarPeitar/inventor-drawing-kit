@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Loader;
 using DrawingKit.Core;
 using Inventor;
 
@@ -27,6 +29,28 @@ public class StandardAddInServer : ApplicationAddInServer
 
     private Application? _application;
     private Log? _log;
+
+    static StandardAddInServer()
+    {
+        // The 2026 interop references stdole. It ships with Inventor, not with the add-in (Microsoft's
+        // stdole package is licensed for Visual Studio extensions only), so a load context that probes
+        // the add-in folder alone gets it from Inventor's own Bin.
+        var context = AssemblyLoadContext.GetLoadContext(typeof(StandardAddInServer).Assembly)
+            ?? AssemblyLoadContext.Default;
+        context.Resolving += (_, name) =>
+        {
+            if (!string.Equals(name.Name, "stdole", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var bin = System.IO.Path.GetDirectoryName(System.Environment.ProcessPath);
+            var candidate = bin == null ? null : System.IO.Path.Combine(bin, "stdole.dll");
+            return candidate != null && System.IO.File.Exists(candidate)
+                ? context.LoadFromAssemblyPath(candidate)
+                : null;
+        };
+    }
 
     public void Activate(ApplicationAddInSite addInSiteObject, bool firstTime)
     {
