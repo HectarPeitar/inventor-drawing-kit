@@ -83,6 +83,20 @@ zip, and prints the zip's SHA-256. Inventor is not installed on CI: the interop 
 `DrawingKit.Core` holds the logic and references nothing from Autodesk; `DrawingKit.AddIn` is the thin
 adapter that talks to Inventor.
 
+## Develop against Inventor
+
+No installer is needed to run the add-in. This side-loads it into the current user's Inventor add-in
+folder, the same way the HelloInventor check was deployed:
+
+```powershell
+.\scripts\deploy.ps1
+```
+
+Close Inventor completely and start it again. `.\scripts\deploy.ps1 -Undo` removes the side-load;
+your settings and logs stay. Nothing here needs admin, and activation, the ribbon and logging run the
+same paths the installer uses. The installer remains the release path: it writes under
+`%PROGRAMDATA%` for every Windows user and carries the uninstaller.
+
 ## Licence
 
 Apache-2.0; see [LICENSE](LICENSE). `Autodesk.Inventor.Interop.dll` is © Autodesk and is redistributed

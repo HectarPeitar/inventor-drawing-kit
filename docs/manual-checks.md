@@ -18,10 +18,10 @@ machine with Inventor 2026 before a release is published.
    and registers in Add/Remove Programs as **RCG Drawing Kit**.
 4. The install folder
    `%PROGRAMDATA%\Autodesk\Inventor 2026\Addins\RCG.DrawingKit\` holds `DrawingKit.AddIn.dll`,
-   `DrawingKit.Core.dll` and `Autodesk.Inventor.Interop.dll`. The manifest
-   `RCG.DrawingKit.Inventor.addin` sits beside it, and its `<Assembly>` is the **full path** to
-   `DrawingKit.AddIn.dll`. `stdole.dll` is **not** installed: the interop resolves it from
-   `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`, where Inventor keeps it.
+   `DrawingKit.Core.dll`, `Autodesk.Inventor.Interop.dll`, `DrawingKit.AddIn.X.manifest`, the deps file
+   and the PDBs. The manifest `RCG.DrawingKit.Inventor.addin` sits beside it, and its `<Assembly>` is the
+   **full path** to `DrawingKit.AddIn.dll`. `stdole.dll` is **not** installed: the interop resolves it
+   from `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`, where Inventor keeps it.
 5. Start Inventor with no document open: the `RCG` tab with the `Drawings` panel is on the ribbon.
    Open a part, an assembly and a drawing in turn: the tab is on each of those ribbons too.
 6. `%LOCALAPPDATA%\RCG\DrawingKit\settings.json` exists, and `logs\` holds a line naming the Inventor

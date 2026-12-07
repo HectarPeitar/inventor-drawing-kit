@@ -18,4 +18,9 @@
     <PackageReference Include="Autodesk.Inventor.Sdk" Version="2.0.3" />
     <ProjectReference Include="..\DrawingKit.Core\DrawingKit.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Embedded as the DLL's application manifest, and shipped beside it as HelloInventor did. -->
+    <None Update="DrawingKit.AddIn.X.manifest" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
