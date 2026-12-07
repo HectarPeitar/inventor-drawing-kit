@@ -6,6 +6,10 @@ machine with Inventor 2026 before a release is published.
 
 ## Clean-profile install
 
+0. Get the setup from the latest green `build` run's `inventor-drawing-kit` artifact: Actions → the
+   run → Artifacts, or `gh run download <run-id> -R HectarPeitar/inventor-drawing-kit -n
+   inventor-drawing-kit`. Unzip it; the setup `.exe` is inside. There is no release yet — the first
+   function ships with one. The installer is unsigned, so SmartScreen will ask: More info → Run anyway.
 1. Close Inventor. Uninstall any previous copy (Add/Remove Programs → RCG Drawing Kit) and answer yes
    to the logs question.
 2. Confirm `%PROGRAMDATA%\Autodesk\Inventor 2026\Addins\RCG.DrawingKit*` and
