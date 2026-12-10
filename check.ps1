@@ -6,6 +6,20 @@ $progAddins = Join-Path $env:ProgramData 'Autodesk\Inventor 2026\Addins'
 $manifestName = 'RCG.DrawingKit.Inventor.addin'
 $classId = '{0c0bf01a-0649-49bd-881d-f36d44815be1}'
 
+Write-Host "`n=== 0. copies of this add-in (duplicates stop Inventor loading it) ===" -ForegroundColor Cyan
+$copies = @()
+foreach ($root in @($appAddins, $progAddins)) {
+    if (-not (Test-Path $root)) { continue }
+    Get-ChildItem $root -Recurse -Filter '*.addin' | ForEach-Object {
+        if ((Get-Content $_.FullName -Raw) -match [regex]::Escape($classId)) { $copies += $_.FullName }
+    }
+}
+if ($copies) { $copies } else { 'none found: Inventor cannot see the manifest' }
+if ($copies.Count -gt 1) {
+    Write-Host 'Two or more copies with the same ClassId: Inventor refuses to load it and hides it from both lists.' -ForegroundColor Yellow
+    Write-Host 'Delete all but one (Autodesk: the same add-in in different folders is not loaded).' -ForegroundColor Yellow
+}
+
 Write-Host "`n=== 1. what is in the add-in folders ===" -ForegroundColor Cyan
 foreach ($dir in @($appAddins, $progAddins)) {
     "--- $dir"
