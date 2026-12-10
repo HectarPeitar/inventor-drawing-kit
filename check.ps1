@@ -47,6 +47,9 @@ if (Test-Path $manifestPath) {
         if ($xml.Addin.Assembly -like '*%ASSEMBLY%*') {
             'This is the unedited template: replace %ASSEMBLY% with the full path to DrawingKit.AddIn.dll.'
         }
+        if ($xml.Addin.Assembly -like '"*"') {
+            'The path is wrapped in quotes ("Copy as path" adds them): remove the quotes.'
+        }
         "ClassId matches the kit: $($xml.Addin.ClassId -eq $classId)"
     } catch {
         "manifest does not parse: $($_.Exception.Message)"
