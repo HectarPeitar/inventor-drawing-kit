@@ -89,15 +89,10 @@ public class StandardAddInServer : ApplicationAddInServer
     private static Settings LoadOrCreateSettings(out string? problem)
     {
         problem = null;
+        Settings settings;
         try
         {
-            var settings = Settings.Load(Settings.DefaultPath);
-            if (!System.IO.File.Exists(Settings.DefaultPath))
-            {
-                settings.Save(Settings.DefaultPath);
-            }
-
-            return settings;
+            settings = Settings.Load(Settings.DefaultPath);
         }
         catch (Exception ex)
         {
@@ -105,6 +100,18 @@ public class StandardAddInServer : ApplicationAddInServer
             problem = ex.Message;
             return new Settings();
         }
+
+        try
+        {
+            // Write the file back so keys added by a new build (the baseline) appear for the user to edit.
+            settings.Save(Settings.DefaultPath);
+        }
+        catch (Exception ex)
+        {
+            problem = "settings could not be written: " + ex.Message;
+        }
+
+        return settings;
     }
 
     private void AddRibbon()
