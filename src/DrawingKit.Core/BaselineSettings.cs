@@ -19,7 +19,6 @@ public sealed class BaselineSettings
         ["Designer"] = "",
         ["Status"] = "WorkInProgress",
         ["Revision Number"] = "0",
-        ["Title"] = "",
         ["Description"] = "PARTS DRAWING",
     };
 
@@ -29,7 +28,6 @@ public sealed class BaselineSettings
         ["Designer"] = "",
         ["Status"] = "WorkInProgress",
         ["Revision Number"] = "0",
-        ["Title"] = "",
         ["Description"] = "ASSEMBLY DRAWING",
     };
 }

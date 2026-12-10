@@ -170,7 +170,7 @@ public sealed class PropertyBaselineTests
     }
 
     [Fact]
-    public void AnEmptyTitleIsFilledFromTheBaselineTitle()
+    public void AnEmptyTitleIsReportedNotWritten()
     {
         var baseline = new Dictionary<string, string>(PartBaseline) { ["Title"] = "POST 1" };
         var actions = PropertyBaseline.Compare(
@@ -180,12 +180,12 @@ public sealed class PropertyBaselineTests
             baseline);
 
         var action = Assert.Single(actions, candidate => candidate.Property == "Title");
-        Assert.True(action.Write);
-        Assert.Equal("POST 1", action.Value);
+        Assert.False(action.Write);
+        Assert.Contains("Title is empty", action.Reason);
     }
 
     [Fact]
-    public void ATitleThatDiffersFromTheBaselineIsKept()
+    public void ANonEmptyTitleIsNeverComparedWithTheBaseline()
     {
         var baseline = new Dictionary<string, string>(PartBaseline) { ["Title"] = "POST 1" };
         var actions = PropertyBaseline.Compare(
@@ -195,20 +195,6 @@ public sealed class PropertyBaselineTests
             baseline);
 
         Assert.DoesNotContain(actions, candidate => candidate.Property == "Title");
-    }
-
-    [Fact]
-    public void AnEmptyTitleWithoutABaselineTitleIsReported()
-    {
-        var actions = PropertyBaseline.Compare(
-            DocumentKind.Part,
-            @"C:\jobs\26001-0000-000.ipt",
-            Actual(("Title", ""), ("Description", "PARTS DRAWING")),
-            PartBaseline);
-
-        var action = Assert.Single(actions, candidate => candidate.Property == "Title");
-        Assert.False(action.Write);
-        Assert.Contains("Title is empty", action.Reason);
     }
 
     [Fact]

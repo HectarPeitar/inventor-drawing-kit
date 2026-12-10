@@ -35,7 +35,7 @@ public static class PropertyBaseline
         CompareProject(fileName, actual, actions);
         CompareDocumentType(actual, baseline, actions);
         CompareDescription(kind, actual, baseline, actions);
-        CompareTitle(actual, baseline, actions);
+        CompareTitle(actual, actions);
         CompareDesigner(actual, baseline, actions);
         CompareStatusAndRevision(actual, baseline, actions);
         CompareFinishAndMaterial(kind, actual, actions);
@@ -65,27 +65,17 @@ public static class PropertyBaseline
 
     private static void CompareTitle(
         IReadOnlyDictionary<string, string> actual,
-        IReadOnlyDictionary<string, string> baseline,
         List<PropertyAction> actions)
     {
-        // Title is the per-model title: a non-empty one is never overwritten.
-        if (!string.IsNullOrWhiteSpace(Get(actual, "Title")))
-        {
-            return;
-        }
-
-        var title = Get(baseline, "Title");
-        if (string.IsNullOrWhiteSpace(title))
+        // The title is the drawing work's own field; the add-in cannot know it, so it only says it is missing.
+        if (string.IsNullOrWhiteSpace(Get(actual, "Title")))
         {
             actions.Add(new PropertyAction(
                 "Title",
                 null,
-                "Title is empty and the baseline has no title",
+                "Title is empty; the add-in does not set it",
                 false));
-            return;
         }
-
-        actions.Add(new PropertyAction("Title", title, "from the baseline's Title", true));
     }
 
     private static string TypeFor(DocumentKind kind) =>

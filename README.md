@@ -13,9 +13,10 @@ opens the log folder.
 the baseline in `settings.json` and writes what a rule decides: `Part Number` from the filename,
 `Project` from the part number's prefix, `Document Type` and `Description` from the baseline (the
 templates carry the document type in `Description`: `PARTS DRAWING` or `ASSEMBLY DRAWING`), `Status`
-and `Revision Number` while the model is unreleased, an empty `Designer` from the baseline (or from
-Inventor's Tools → Application Options → User name when the baseline has none), and an empty `Title`
-from the baseline's `Title` when it has one. It validates `Finish` (one of the eight in
+and `Revision Number` while the model is unreleased, and an empty `Designer` from the baseline (or from
+Inventor's Tools → Application Options → User name when the baseline has none). `Title` is never
+written: the add-in cannot know the drawing title, so an empty one is named in the report. It
+validates `Finish` (one of the eight in
 the drawing standard) and, on a part, a non-empty `Material`; an assembly has no material of its own,
 so it is not flagged. Neither is ever written, and `Mass` is never touched. A
 `Part Number` that disagrees with the filename is written from the filename and named in the report;
@@ -27,8 +28,8 @@ only, Content Center skipped, one entry per document. Each changed document is o
 continues. A progress bar names the document being cleaned, and the report opens from
 `%LOCALAPPDATA%\RCG\DrawingKit\reports\` at the end.
 
-A non-empty `Title` or `Designer` is never overwritten: those fields are per model, and only the
-empty ones are filled. `Part Number`, `Project`, `Document Type`, `Description`, `Status` and
+`Title` and `Designer` are per model: a non-empty one is never overwritten, and `Title` is not
+written at all — an empty one is only reported. `Part Number`, `Project`, `Document Type`, `Description`, `Status` and
 `Revision Number` are rules, so a mismatch there is corrected. In these templates `Description`
 carries the document type, not the part title; `Title` is the title the block prints.
 
@@ -77,19 +78,18 @@ place.
 | `Designer` | empty | empty |
 | `Status` | `WorkInProgress` | `WorkInProgress` |
 | `Revision Number` | `0` | `0` |
-| `Title` | empty | empty |
 | `Description` | `PARTS DRAWING` | `ASSEMBLY DRAWING` |
 
 The baseline is a snapshot, not a live read of `RCG Part.ipt` and `RCG Assembly.iam`: the add-in
-ships to every user and the templates live on the CAD machine. An empty `Title` or `Description` in
-the baseline means there is no job default; an empty `Description` falls back to the document type.
+ships to every user and the templates live on the CAD machine. An empty `Description` in the
+baseline falls back to the document type. `Title` is not in the baseline: the add-in never writes it.
 An empty `Designer` falls back to Inventor's
 Tools → Application Options → User name; set `baseline.part.Designer` and
 `baseline.assembly.Designer` to override that. The clean-up fills an empty `Designer` and never
 overwrites a non-empty one.
 A non-empty baseline value fills only an empty property. The rule-driven properties (`Part Number`,
-`Project`, `Document Type`, `Status`, `Revision Number`) are corrected when they disagree with the
-baseline or the filename.
+`Project`, `Document Type`, `Description`, `Status`, `Revision Number`) are corrected when they
+disagree with the baseline or the filename.
 
 A missing file means the defaults. A malformed file is reported in the log, and the defaults are used
 so the add-in still loads.
