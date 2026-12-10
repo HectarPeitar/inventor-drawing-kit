@@ -213,9 +213,37 @@ internal sealed class CleanupCommand
                     {
                         SetProperty(target, action.Property, action.Value ?? "");
                     }
+
+                    // Prove the write took: a property created under the wrong name would otherwise be
+                    // "written" again on every run, with a success in the report.
+                    var after = ReadProperties(target);
+                    foreach (var action in writes)
+                    {
+                        if (!string.Equals(after[action.Property], action.Value, StringComparison.Ordinal))
+                        {
+                            throw new InvalidOperationException(
+                                $"wrote {action.Property} = '{action.Value}' but the document reads '{after[action.Property]}'");
+                        }
+                    }
                 });
 
-            return new Outcome(name, actions, results[0].Error);
+            var error = results[0].Error;
+            if (error != null)
+            {
+                return new Outcome(name, actions, error);
+            }
+
+            try
+            {
+                // The transaction survives only in memory; without this the next document open discards it.
+                document.Save();
+            }
+            catch (Exception ex)
+            {
+                return new Outcome(name, actions, $"properties changed but the file could not be saved: {ex.Message}");
+            }
+
+            return new Outcome(name, actions, null);
         }
         catch (Exception ex)
         {

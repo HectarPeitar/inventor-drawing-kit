@@ -24,8 +24,8 @@ the file is never renamed.
 
 In an assembly it asks once whether to clean the referenced parts, then walks the tree: BOM `Normal`
 only, Content Center skipped, one entry per document. Each changed document is one transaction named
-`RCG: Clean up properties`, so one undo restores it. A failure aborts that document and the run
-continues. A progress bar names the document being cleaned, and the report opens from
+`RCG: Clean up properties`, so one undo restores it, and the document is saved after the
+transaction commits. A failure aborts that document and the run continues. A progress bar names the document being cleaned, and the report opens from
 `%LOCALAPPDATA%\RCG\DrawingKit\reports\` at the end.
 
 `Title` and `Designer` are per model: a non-empty one is never overwritten, and `Title` is not

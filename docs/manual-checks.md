@@ -38,7 +38,8 @@ file.
    - the report names the `Part Number` mismatch, writes it from the filename, and refuses
      `Finish 'Blue'` and the empty `Material`;
    - the `Title`/`Description` pair is reported as both empty;
-   - one Ctrl+Z restores that document's property changes in one step.
+   - one Ctrl+Z restores that document's property changes in one step;
+   - the document is saved: close it without saving and reopen it, the values persist.
 2. Open an assembly copy. Press **Clean up properties**: the prompt "Also clean the referenced parts?"
    appears once. Answer **Yes**.
    - the progress bar names each document as it is cleaned;
