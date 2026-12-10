@@ -22,8 +22,9 @@ machine with Inventor 2026 before a release is published.
    and the PDBs. The manifest `RCG.DrawingKit.Inventor.addin` sits beside it, and its `<Assembly>` is the
    **full path** to `DrawingKit.AddIn.dll`. `stdole.dll` is **not** installed: the interop resolves it
    from `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`, where Inventor keeps it.
-5. Start Inventor with no document open: the `RCG` tab with the `Drawings` panel is on the ribbon.
-   Open a part, an assembly and a drawing in turn: the tab is on each of those ribbons too.
+5. Start Inventor with no document open: the `RCG` tab with the `Drawings` panel and its `Logs` button
+   is on the ribbon. Open a part, an assembly and a drawing in turn: the tab is on each of those ribbons
+   too.
 6. `%LOCALAPPDATA%\RCG\DrawingKit\settings.json` exists, and `logs\` holds a line naming the Inventor
    version. A malformed settings file still loads the add-in and is named in the log.
 

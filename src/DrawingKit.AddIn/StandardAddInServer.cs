@@ -28,7 +28,9 @@ public class StandardAddInServer : ApplicationAddInServer
     private static readonly string[] RibbonContexts = { "ZeroDoc", "Part", "Assembly", "Drawing" };
 
     private Application? _application;
+    private Settings? _settings;
     private Log? _log;
+    private ButtonDefinition? _logsButton;
 
     static StandardAddInServer()
     {
@@ -57,6 +59,7 @@ public class StandardAddInServer : ApplicationAddInServer
         _application = addInSiteObject.Application;
 
         var settings = LoadOrCreateSettings(out var settingsProblem);
+        _settings = settings;
         _log = new Log(settings.LogFolder);
         _log.Write($"Activated (first time: {firstTime}) in Inventor {_application.SoftwareVersion.DisplayName}");
         if (settingsProblem != null)
@@ -109,13 +112,42 @@ public class StandardAddInServer : ApplicationAddInServer
         // session, trips a duplicate internal name — so clear it first.
         RemoveRibbon();
 
+        // An empty panel is not rendered, so the shell carries one control of its own: the Logs
+        // button. It is support, not a drawing function; the first of those arrives in engineering/06.
+        try
+        {
+            _logsButton = _application!.CommandManager.ControlDefinitions.AddButtonDefinition(
+                "Logs",
+                "DrawingKitLogsBtn",
+                CommandTypesEnum.kQueryOnlyCmdType,
+                ClientId,
+                "Open the drawing kit's log folder",
+                "Open the folder that holds the kit's log files",
+                Type.Missing,
+                Type.Missing,
+                ButtonDisplayEnum.kAlwaysDisplayText);
+            _logsButton.OnExecute += OnLogsExecute;
+        }
+        catch (Exception ex)
+        {
+            _log?.Write("Logs button: " + ex.Message);
+        }
+
         foreach (var context in RibbonContexts)
         {
             try
             {
                 var ribbon = _application!.UserInterfaceManager.Ribbons[context];
                 var tab = ribbon.RibbonTabs.Add(TabName, TabInternalName, ClientId, "");
-                tab.RibbonPanels.Add(PanelName, PanelInternalName, ClientId, "");
+                var panel = tab.RibbonPanels.Add(PanelName, PanelInternalName, ClientId, "");
+                if (_logsButton != null)
+                {
+                    panel.CommandControls.AddButton(_logsButton, false);
+                }
+
+                // Inventor created the tab with Visible = false while the panel was empty.
+                tab.Visible = true;
+                panel.Visible = true;
             }
             catch (Exception ex)
             {
@@ -124,23 +156,55 @@ public class StandardAddInServer : ApplicationAddInServer
         }
     }
 
+    private void OnLogsExecute(NameValueMap context)
+    {
+        try
+        {
+            var folder = _settings?.LogFolder ?? new Settings().LogFolder;
+            System.IO.Directory.CreateDirectory(folder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = folder,
+                UseShellExecute = true,
+            });
+            _log?.Write($"Logs button: opened {folder}");
+        }
+        catch (Exception ex)
+        {
+            _log?.Write("Logs button: " + ex.Message);
+        }
+    }
+
     private void RemoveRibbon()
     {
-        if (_application == null)
+        if (_application != null)
         {
-            return;
+            foreach (var context in RibbonContexts)
+            {
+                try
+                {
+                    _application.UserInterfaceManager.Ribbons[context].RibbonTabs[TabInternalName].Delete();
+                }
+                catch
+                {
+                    // No tab from a previous activation: the normal case on first run.
+                }
+            }
         }
 
-        foreach (var context in RibbonContexts)
+        if (_logsButton != null)
         {
+            _logsButton.OnExecute -= OnLogsExecute;
             try
             {
-                _application.UserInterfaceManager.Ribbons[context].RibbonTabs[TabInternalName].Delete();
+                _logsButton.Delete();
             }
             catch
             {
-                // No tab from a previous activation: the normal case on first run.
+                // The tabs already took the control with them.
             }
+
+            _logsButton = null;
         }
     }
 }

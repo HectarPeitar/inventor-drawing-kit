@@ -5,9 +5,9 @@ make the drawing, add the revision, set the status, check coverage, open the dra
 package. It grows one function at a time, and a function ships only when the reference project needs
 it.
 
-**What it does today:** adds the `RCG` tab with an empty `Drawings` panel to the no-document, Part,
-Assembly and Drawing ribbons, writes a log line per event and reads its settings. There are no drawing
-actions yet.
+**What it does today:** adds the `RCG` tab with a `Drawings` panel to the no-document, Part, Assembly
+and Drawing ribbons. The panel carries one support button, `Logs`, which opens the log folder; there
+are no drawing actions yet. It writes a log line per event and reads its settings.
 
 **What it does not do**
 
