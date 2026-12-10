@@ -101,7 +101,8 @@ machine (or by CI) copies in exactly the same way. Copy everything from
 `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`. Then copy
 [`installer\RCG.DrawingKit.Inventor.addin`](installer/RCG.DrawingKit.Inventor.addin) into the same
 folder and replace `%ASSEMBLY%` with the **full path** to the copied `DrawingKit.AddIn.dll`.
-Close Inventor completely and start it again.
+Close Inventor completely and start it again. If the tab does not appear, `.\check.ps1` prints the
+manifests Inventor can see, the assembly path, the host runtime and the log.
 
 `.\deploy.ps1` does those copies for you, and `.\deploy.ps1 -Undo` removes them. Nothing here needs
 admin, and activation, the ribbon and logging run the same paths the installer uses. The installer
