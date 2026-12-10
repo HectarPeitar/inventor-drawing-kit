@@ -144,10 +144,6 @@ public class StandardAddInServer : ApplicationAddInServer
                 {
                     panel.CommandControls.AddButton(_logsButton, false);
                 }
-
-                // Inventor created the tab with Visible = false while the panel was empty.
-                tab.Visible = true;
-                panel.Visible = true;
             }
             catch (Exception ex)
             {
