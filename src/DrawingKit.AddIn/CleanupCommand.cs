@@ -289,7 +289,32 @@ internal sealed class CleanupCommand
             }
         }
 
+        // A part's finish is its active appearance (the top drop-down); the custom Finish iProperty
+        // is not fed by that drop-down. An assembly has no active appearance, so it keeps the property.
+        if (document is PartDocument part)
+        {
+            values["Finish"] = AppearanceName(part);
+        }
+
         return values;
+    }
+
+    private static string AppearanceName(PartDocument part)
+    {
+        try
+        {
+            var asset = part.ActiveAppearance;
+            if (asset == null)
+            {
+                return "";
+            }
+
+            return string.IsNullOrWhiteSpace(asset.DisplayName) ? asset.Name : asset.DisplayName;
+        }
+        catch
+        {
+            return "";
+        }
     }
 
     private static Property? FindProperty(Document document, string logicalName)

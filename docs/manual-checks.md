@@ -33,10 +33,11 @@ machine with Inventor 2026 before a release is published.
 Run this on copies: the clean-up writes properties, and the report and undo checks need a disposable
 file.
 
-1. Open a part copy. Set `Part Number` to a different string, `Finish` to `Blue`, clear `Material`,
-   and leave `Title` and `Description` empty. Press **Clean up properties**.
-   - the report names the `Part Number` mismatch, writes it from the filename, and refuses
-     `Finish 'Blue'` and the empty `Material`;
+1. Open a part copy. Set `Part Number` to a different string, choose an appearance outside the eight
+   from the top drop-down (a stock one such as `Steel - Mild` stands in for `Finish = Blue`), clear
+   `Material`, and leave `Title` and `Description` empty. Press **Clean up properties**.
+   - the report names the `Part Number` mismatch, writes it from the filename, and refuses the
+     appearance (`Finish 'Steel - Mild' is not one of the eight`) and the empty `Material`;
    - the `Title`/`Description` pair is reported as both empty;
    - one Ctrl+Z restores that document's property changes in one step;
    - the document is saved: close it without saving and reopen it, the values persist.

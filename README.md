@@ -16,9 +16,11 @@ templates carry the document type in `Description`: `PARTS DRAWING` or `ASSEMBLY
 and `Revision Number` while the model is unreleased, and an empty `Designer` from the baseline (or from
 Inventor's Tools → Application Options → User name when the baseline has none). `Title` is never
 written: the add-in cannot know the drawing title, so an empty one is named in the report. It
-validates `Finish` (one of the eight in
-the drawing standard) and, on a part, a non-empty `Material`; an assembly has no material of its own,
-so it is not flagged. Neither is ever written, and `Mass` is never touched. A
+validates `Finish` against the eight: on a part that is the active appearance (the top drop-down,
+where your custom finishes and Inventor's stock appearances share a list), on an assembly the custom
+`Finish` property, because an assembly has no active appearance. On a part it also requires a
+non-empty `Material`; an assembly has no material of its own and is not flagged. None of them is ever
+written, and `Mass` is never touched. A
 `Part Number` that disagrees with the filename is written from the filename and named in the report;
 the file is never renamed.
 
