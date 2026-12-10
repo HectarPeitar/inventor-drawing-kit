@@ -101,8 +101,20 @@ machine (or by CI) copies in exactly the same way. Copy everything from
 `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`. Then copy
 [`installer\RCG.DrawingKit.Inventor.addin`](installer/RCG.DrawingKit.Inventor.addin) into the same
 folder and replace `%ASSEMBLY%` with the **full path** to the copied `DrawingKit.AddIn.dll`.
-Close Inventor completely and start it again. If the tab does not appear, `.\check.ps1` prints the
-manifests Inventor can see, the assembly path, the host runtime and the log.
+Close Inventor completely and start it again.
+
+Three things stop the add-in appearing, all seen on the first real side-load:
+
+- **No quotes around the path.** Explorer's *Copy as path* adds them; Inventor treats the quotes as
+  part of the file name and cannot find the DLL.
+- **One copy of the `.addin`.** The same GUID in `%APPDATA%\...\Addins` and
+  `%PROGRAMDATA%\Autodesk\Inventor 2026\Addins` makes Inventor refuse to load it and hide it from
+  the Add-ins list.
+- **Block.** If Windows tagged the copied files as coming from another computer, Inventor can list the
+  add-in with **Block** ticked: Tools → Add-ins, clear Block, tick Loaded.
+
+`.\check.ps1` prints every manifest that carries the GUID, the assembly path and the log when the tab
+does not appear.
 
 `.\deploy.ps1` does those copies for you, and `.\deploy.ps1 -Undo` removes them. Nothing here needs
 admin, and activation, the ribbon and logging run the same paths the installer uses. The installer
