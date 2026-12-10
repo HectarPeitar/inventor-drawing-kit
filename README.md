@@ -85,17 +85,24 @@ adapter that talks to Inventor.
 
 ## Develop against Inventor
 
-No installer is needed to run the add-in. This side-loads it into the current user's Inventor add-in
-folder, the same way the HelloInventor check was deployed:
+No installer is needed to run the add-in. Build it, copy the output into the current user's Inventor
+2026 add-in folder, and give it a manifest:
 
 ```powershell
-.\deploy.ps1
+dotnet build src\DrawingKit.AddIn\DrawingKit.AddIn.csproj -c Debug
 ```
 
-Close Inventor completely and start it again. `.\deploy.ps1 -Undo` removes the side-load;
-your settings and logs stay. Nothing here needs admin, and activation, the ribbon and logging run the
-same paths the installer uses. The installer remains the release path: it writes under
-`%PROGRAMDATA%` for every Windows user and carries the uninstaller.
+Copy everything from `src\DrawingKit.AddIn\bin\Debug\net8.0-windows\` except the `.xml` into
+`%APPDATA%\Autodesk\Inventor 2026\Addins\`, and copy `stdole.dll` there from
+`%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`. Then copy
+[`installer\RCG.DrawingKit.Inventor.addin`](installer/RCG.DrawingKit.Inventor.addin) into the same
+folder and replace `%ASSEMBLY%` with the **full path** to the copied `DrawingKit.AddIn.dll`.
+Close Inventor completely and start it again.
+
+`.\deploy.ps1` does those copies for you, and `.\deploy.ps1 -Undo` removes them. Nothing here needs
+admin, and activation, the ribbon and logging run the same paths the installer uses. The installer
+remains the release path: it writes under `%PROGRAMDATA%` for every Windows user and carries the
+uninstaller.
 
 ## Licence
 
