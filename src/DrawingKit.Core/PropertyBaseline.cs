@@ -34,63 +34,62 @@ public static class PropertyBaseline
         ComparePartNumber(fileName, actual, actions);
         CompareProject(fileName, actual, actions);
         CompareDocumentType(actual, baseline, actions);
-        CompareTitleAndDescription(actual, baseline, actions);
+        CompareDescription(kind, actual, baseline, actions);
+        CompareTitle(actual, baseline, actions);
         CompareDesigner(actual, baseline, actions);
         CompareStatusAndRevision(actual, baseline, actions);
         CompareFinishAndMaterial(kind, actual, actions);
         return actions;
     }
 
-    private static void CompareTitleAndDescription(
+    private static void CompareDescription(
+        DocumentKind kind,
         IReadOnlyDictionary<string, string> actual,
         IReadOnlyDictionary<string, string> baseline,
         List<PropertyAction> actions)
     {
-        var title = Get(actual, "Title");
-        var description = Get(actual, "Description");
-        var titleEmpty = string.IsNullOrWhiteSpace(title);
-        var descriptionEmpty = string.IsNullOrWhiteSpace(description);
-
-        if (titleEmpty && descriptionEmpty)
+        // The Description carries the document type in this office's templates, not the title.
+        var expected = Get(baseline, "Description");
+        var source = "from the baseline";
+        if (string.IsNullOrWhiteSpace(expected))
         {
-            var fallback = Get(baseline, "Title");
-            if (string.IsNullOrWhiteSpace(fallback))
-            {
-                actions.Add(new PropertyAction(
-                    "Title",
-                    null,
-                    "Title and Description are both empty; not changed",
-                    false));
-                return;
-            }
-
-            // A baseline title is a job default: fill both fields from it, so the block and the parts list agree.
-            actions.Add(new PropertyAction("Title", fallback, "from the baseline", true));
-            actions.Add(new PropertyAction("Description", fallback, "from the baseline", true));
-            return;
+            expected = TypeFor(kind);
+            source = "the document type";
         }
 
-        if (titleEmpty)
+        if (Get(actual, "Description") != expected)
         {
-            actions.Add(new PropertyAction("Title", description, "from the Description", true));
-            return;
-        }
-
-        if (descriptionEmpty)
-        {
-            actions.Add(new PropertyAction("Description", title, "from the Title", true));
-            return;
-        }
-
-        if (!string.Equals(title, description, StringComparison.Ordinal))
-        {
-            actions.Add(new PropertyAction(
-                "Description",
-                null,
-                $"Description '{description}' differs from Title '{title}'; not changed",
-                false));
+            actions.Add(new PropertyAction("Description", expected, source, true));
         }
     }
+
+    private static void CompareTitle(
+        IReadOnlyDictionary<string, string> actual,
+        IReadOnlyDictionary<string, string> baseline,
+        List<PropertyAction> actions)
+    {
+        // Title is the per-model title: a non-empty one is never overwritten.
+        if (!string.IsNullOrWhiteSpace(Get(actual, "Title")))
+        {
+            return;
+        }
+
+        var title = Get(baseline, "Title");
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            actions.Add(new PropertyAction(
+                "Title",
+                null,
+                "Title is empty and the baseline has no title",
+                false));
+            return;
+        }
+
+        actions.Add(new PropertyAction("Title", title, "from the baseline's Title", true));
+    }
+
+    private static string TypeFor(DocumentKind kind) =>
+        kind == DocumentKind.Part ? "PARTS DRAWING" : "ASSEMBLY DRAWING";
 
     private static void CompareFinishAndMaterial(
         DocumentKind kind,

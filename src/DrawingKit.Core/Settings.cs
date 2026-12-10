@@ -55,15 +55,8 @@ public sealed class Settings
             }
 
             settings.Baseline ??= new BaselineSettings();
-            if (settings.Baseline.Part is not { Count: > 0 })
-            {
-                settings.Baseline.Part = BaselineSettings.DefaultPart();
-            }
-
-            if (settings.Baseline.Assembly is not { Count: > 0 })
-            {
-                settings.Baseline.Assembly = BaselineSettings.DefaultAssembly();
-            }
+            settings.Baseline.Part = WithDefaults(BaselineSettings.DefaultPart(), settings.Baseline.Part);
+            settings.Baseline.Assembly = WithDefaults(BaselineSettings.DefaultAssembly(), settings.Baseline.Assembly);
 
             return settings;
         }
@@ -76,6 +69,23 @@ public sealed class Settings
         {
             throw new SettingsException($"Cannot read {path}: {ex.Message}", ex);
         }
+    }
+
+    /// <summary>A hand-edited baseline may name one key; the rest keep the shipped value.</summary>
+    private static Dictionary<string, string> WithDefaults(
+        Dictionary<string, string> defaults,
+        Dictionary<string, string>? values)
+    {
+        var merged = new Dictionary<string, string>(defaults, StringComparer.OrdinalIgnoreCase);
+        if (values != null)
+        {
+            foreach (var pair in values)
+            {
+                merged[pair.Key] = pair.Value;
+            }
+        }
+
+        return merged;
     }
 
     public void Save(string path)

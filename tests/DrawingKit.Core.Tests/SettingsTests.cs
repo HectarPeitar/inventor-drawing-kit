@@ -79,6 +79,8 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal("WorkInProgress", settings.Baseline.Part["Status"]);
         Assert.Equal("0", settings.Baseline.Part["Revision Number"]);
         Assert.Equal("", settings.Baseline.Part["Designer"]); // no initials are invented; set them once in settings
+        Assert.Equal("PARTS DRAWING", settings.Baseline.Part["Description"]);
+        Assert.Equal("ASSEMBLY DRAWING", settings.Baseline.Assembly["Description"]);
     }
 
     [Fact]
@@ -104,6 +106,18 @@ public sealed class SettingsTests : IDisposable
 
         Assert.Equal("PARTS DRAWING", loaded.Baseline.Part["Document Type"]);
         Assert.Equal("ASSEMBLY DRAWING", loaded.Baseline.Assembly["Document Type"]);
+    }
+
+    [Fact]
+    public void APartialBaselineKeepsTheOtherShippedValues()
+    {
+        File.WriteAllText(SettingsPath, """{ "baseline": { "part": { "Designer": "AB" } } }""");
+
+        var loaded = Settings.Load(SettingsPath);
+
+        Assert.Equal("AB", loaded.Baseline.Part["Designer"]);
+        Assert.Equal("PARTS DRAWING", loaded.Baseline.Part["Document Type"]);
+        Assert.Equal("PARTS DRAWING", loaded.Baseline.Part["Description"]);
     }
 
     [Fact]

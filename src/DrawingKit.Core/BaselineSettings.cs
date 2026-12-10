@@ -20,7 +20,7 @@ public sealed class BaselineSettings
         ["Status"] = "WorkInProgress",
         ["Revision Number"] = "0",
         ["Title"] = "",
-        ["Description"] = "",
+        ["Description"] = "PARTS DRAWING",
     };
 
     public static Dictionary<string, string> DefaultAssembly() => new(StringComparer.OrdinalIgnoreCase)
@@ -30,6 +30,6 @@ public sealed class BaselineSettings
         ["Status"] = "WorkInProgress",
         ["Revision Number"] = "0",
         ["Title"] = "",
-        ["Description"] = "",
+        ["Description"] = "ASSEMBLY DRAWING",
     };
 }

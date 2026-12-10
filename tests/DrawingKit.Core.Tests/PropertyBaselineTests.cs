@@ -156,45 +156,59 @@ public sealed class PropertyBaselineTests
     }
 
     [Fact]
-    public void AnEmptyDescriptionIsFilledFromTheTitle()
+    public void DescriptionIsWrittenFromTheDocumentType()
     {
         var actions = PropertyBaseline.Compare(
             DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
-            Actual(("Title", "Overbelt magnet frame"), ("Description", "")),
+            Actual(("Title", "Overbelt magnet frame"), ("Description", "BASE PLATE")),
             PartBaseline);
 
         var action = Assert.Single(actions, candidate => candidate.Property == "Description");
         Assert.True(action.Write);
-        Assert.Equal("Overbelt magnet frame", action.Value);
+        Assert.Equal("PARTS DRAWING", action.Value);
     }
 
     [Fact]
-    public void AnEmptyTitleIsFilledFromTheDescription()
+    public void AnEmptyTitleIsFilledFromTheBaselineTitle()
     {
+        var baseline = new Dictionary<string, string>(PartBaseline) { ["Title"] = "POST 1" };
         var actions = PropertyBaseline.Compare(
             DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
-            Actual(("Title", ""), ("Description", "Overbelt magnet frame")),
-            PartBaseline);
+            Actual(("Title", ""), ("Description", "PARTS DRAWING")),
+            baseline);
 
         var action = Assert.Single(actions, candidate => candidate.Property == "Title");
         Assert.True(action.Write);
-        Assert.Equal("Overbelt magnet frame", action.Value);
+        Assert.Equal("POST 1", action.Value);
     }
 
     [Fact]
-    public void AFullTitleThatDisagreesWithTheDescriptionIsReportedNotOverwritten()
+    public void ATitleThatDiffersFromTheBaselineIsKept()
+    {
+        var baseline = new Dictionary<string, string>(PartBaseline) { ["Title"] = "POST 1" };
+        var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
+            @"C:\jobs\26001-0000-000.ipt",
+            Actual(("Title", "BASE PLATE"), ("Description", "PARTS DRAWING")),
+            baseline);
+
+        Assert.DoesNotContain(actions, candidate => candidate.Property == "Title");
+    }
+
+    [Fact]
+    public void AnEmptyTitleWithoutABaselineTitleIsReported()
     {
         var actions = PropertyBaseline.Compare(
             DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
-            Actual(("Title", "Overbelt magnet frame"), ("Description", "Frame")),
+            Actual(("Title", ""), ("Description", "PARTS DRAWING")),
             PartBaseline);
 
-        Assert.DoesNotContain(actions, candidate => candidate.Property is "Title" or "Description" && candidate.Write);
-        var note = Assert.Single(actions, candidate => candidate.Property == "Description");
-        Assert.Contains("differs from Title", note.Reason);
+        var action = Assert.Single(actions, candidate => candidate.Property == "Title");
+        Assert.False(action.Write);
+        Assert.Contains("Title is empty", action.Reason);
     }
 
     [Fact]
@@ -259,7 +273,7 @@ public sealed class PropertyBaselineTests
                 ("Project", "26001"),
                 ("Document Type", "PARTS DRAWING"),
                 ("Title", "Overbelt magnet frame"),
-                ("Description", "Overbelt magnet frame"),
+                ("Description", "PARTS DRAWING"),
                 ("Designer", "RG"),
                 ("Status", "WorkInProgress"),
                 ("Revision Number", "0"),
