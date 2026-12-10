@@ -18,7 +18,9 @@ actions yet.
 - Telemetry. Nothing leaves the machine.
 
 **Supported Inventor:** Inventor 2026, 64-bit. The binary is built against the Inventor 2026 API;
-other releases are not tested.
+other releases are not tested. It targets .NET 8 because that is the target every Inventor 2026 point
+release can host: base 2026 runs add-ins on .NET 8 and 2026.4 on .NET 10, which runs a .NET 8 assembly
+fine — a .NET 10 build would silently never load on base 2026.
 
 ## Install
 

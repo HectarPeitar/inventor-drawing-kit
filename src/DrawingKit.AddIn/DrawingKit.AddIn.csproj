@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- net8.0-windows on purpose: a .NET 10 host runs it, but a net10.0 build will not load on
+         Inventor 2026 base, which hosts .NET 8. The floor is the compatible target, not the newest. -->
     <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>DrawingKit.AddIn</RootNamespace>
     <AssemblyName>DrawingKit.AddIn</AssemblyName>
