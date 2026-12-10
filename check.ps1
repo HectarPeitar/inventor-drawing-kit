@@ -44,6 +44,9 @@ if (Test-Path $manifestPath) {
         "DisplayName: $($xml.Addin.DisplayName)"
         "Assembly:    $($xml.Addin.Assembly)"
         "Assembly exists: $(Test-Path $xml.Addin.Assembly)"
+        if ($xml.Addin.Assembly -like '*%ASSEMBLY%*') {
+            'This is the unedited template: replace %ASSEMBLY% with the full path to DrawingKit.AddIn.dll.'
+        }
         "ClassId matches the kit: $($xml.Addin.ClassId -eq $classId)"
     } catch {
         "manifest does not parse: $($_.Exception.Message)"
