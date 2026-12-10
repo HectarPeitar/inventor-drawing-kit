@@ -22,11 +22,37 @@ machine with Inventor 2026 before a release is published.
    and the PDBs. The manifest `RCG.DrawingKit.Inventor.addin` sits beside it, and its `<Assembly>` is the
    **full path** to `DrawingKit.AddIn.dll`. `stdole.dll` is **not** installed: the interop resolves it
    from `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`, where Inventor keeps it.
-5. Start Inventor with no document open: the `RCG` tab with the `Drawings` panel and its `Logs` button
-   is on the ribbon. Open a part, an assembly and a drawing in turn: the tab is on each of those ribbons
-   too.
+5. Start Inventor with no document open: the `RCG` tab with the `Drawings` panel and its
+   **Clean up properties** and `Logs` buttons is on the ribbon. Open a part, an assembly and a drawing
+   in turn: the tab is on each of those ribbons too.
 6. `%LOCALAPPDATA%\RCG\DrawingKit\settings.json` exists, and `logs\` holds a line naming the Inventor
    version. A malformed settings file still loads the add-in and is named in the log.
+
+## F1 — Clean up properties
+
+Run this on copies: the clean-up writes properties, and the report and undo checks need a disposable
+file.
+
+1. Open a part copy. Set `Part Number` to a different string, `Finish` to `Blue`, clear `Material`,
+   and leave `Title` and `Description` empty. Press **Clean up properties**.
+   - the report names the `Part Number` mismatch, writes it from the filename, and refuses
+     `Finish 'Blue'` and the empty `Material`;
+   - the `Title`/`Description` pair is reported as both empty;
+   - one Ctrl+Z restores that document's property changes in one step.
+2. Open an assembly copy. Press **Clean up properties**: the prompt "Also clean the referenced parts?"
+   appears once. Answer **Yes**.
+   - the progress bar names each document as it is cleaned;
+   - only BOM `Normal` components are visited; `Reference`, `Purchased` and `Phantom` are absent, and
+     Content Center parts are skipped;
+   - a part that occurs twice is cleaned and reported once;
+   - each changed document has its own undo entry named `RCG: Clean up properties`, so undoing the
+     whole assembly is one Ctrl+Z per document — the spec's one-transaction-per-document rule.
+3. Make one referenced part read-only (or check it out to another user) and run again: the report marks
+   that document `FAILED` and the remaining documents still run.
+4. The report opens in Notepad from `%LOCALAPPDATA%\RCG\DrawingKit\reports\cleanup-<date>.txt` and is
+   readable with 40 documents, changed, refused and already correct separated by document.
+5. The log gains one line per document (`Clean up: <name>: N write(s), M note(s)`, or `FAILED` with
+   the reason) and a final line naming the report.
 
 ## Uninstall
 

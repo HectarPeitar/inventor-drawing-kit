@@ -31,6 +31,7 @@ public class StandardAddInServer : ApplicationAddInServer
     private Settings? _settings;
     private Log? _log;
     private ButtonDefinition? _logsButton;
+    private ButtonDefinition? _cleanupButton;
 
     static StandardAddInServer()
     {
@@ -112,8 +113,27 @@ public class StandardAddInServer : ApplicationAddInServer
         // session, trips a duplicate internal name — so clear it first.
         RemoveRibbon();
 
-        // An empty panel is not rendered, so the shell carries one control of its own: the Logs
-        // button. It is support, not a drawing function; the first of those arrives in engineering/06.
+        // An empty panel is not rendered, so the shell carries controls from the start: the first
+        // function (F1, Clean up properties) and the support button that opens the log folder.
+        try
+        {
+            _cleanupButton = _application!.CommandManager.ControlDefinitions.AddButtonDefinition(
+                "Clean up properties",
+                "DrawingKitCleanupBtn",
+                CommandTypesEnum.kQueryOnlyCmdType,
+                ClientId,
+                "Compare the model's properties with the template baseline and fix what follows a rule",
+                "Writes Part Number, Project, Document Type, Status, Revision, Title, Description and Designer where a rule decides the value, and reports the Finish and Material values it refuses to touch.",
+                Type.Missing,
+                Type.Missing,
+                ButtonDisplayEnum.kAlwaysDisplayText);
+            _cleanupButton.OnExecute += OnCleanupExecute;
+        }
+        catch (Exception ex)
+        {
+            _log?.Write("Clean up button: " + ex.Message);
+        }
+
         try
         {
             _logsButton = _application!.CommandManager.ControlDefinitions.AddButtonDefinition(
@@ -140,6 +160,11 @@ public class StandardAddInServer : ApplicationAddInServer
                 var ribbon = _application!.UserInterfaceManager.Ribbons[context];
                 var tab = ribbon.RibbonTabs.Add(TabName, TabInternalName, ClientId, "");
                 var panel = tab.RibbonPanels.Add(PanelName, PanelInternalName, ClientId, "");
+                if (_cleanupButton != null)
+                {
+                    panel.CommandControls.AddButton(_cleanupButton, false);
+                }
+
                 if (_logsButton != null)
                 {
                     panel.CommandControls.AddButton(_logsButton, false);
@@ -149,6 +174,19 @@ public class StandardAddInServer : ApplicationAddInServer
             {
                 _log?.Write($"ribbon {context}: {ex.Message}");
             }
+        }
+    }
+
+    private void OnCleanupExecute(NameValueMap context)
+    {
+        try
+        {
+            new CleanupCommand(_application!, _settings!, _log!).Run();
+        }
+        catch (Exception ex)
+        {
+            _log?.Write("Clean up: " + ex.Message);
+            Dialogs.Info("The clean-up stopped: " + ex.Message, "RCG: Clean up properties");
         }
     }
 
@@ -186,6 +224,21 @@ public class StandardAddInServer : ApplicationAddInServer
                     // No tab from a previous activation: the normal case on first run.
                 }
             }
+        }
+
+        if (_cleanupButton != null)
+        {
+            _cleanupButton.OnExecute -= OnCleanupExecute;
+            try
+            {
+                _cleanupButton.Delete();
+            }
+            catch
+            {
+                // The tabs already took the control with them.
+            }
+
+            _cleanupButton = null;
         }
 
         if (_logsButton != null)

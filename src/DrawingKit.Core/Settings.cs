@@ -35,6 +35,9 @@ public sealed class Settings
     /// <summary>Where the per-document log files go.</summary>
     public string LogFolder { get; set; } = Path.Combine(DefaultFolder, "logs");
 
+    /// <summary>The template defaults the clean-up compares against and fills from.</summary>
+    public BaselineSettings Baseline { get; set; } = new();
+
     public static Settings Load(string path)
     {
         if (!File.Exists(path))
@@ -49,6 +52,17 @@ public sealed class Settings
             if (string.IsNullOrWhiteSpace(settings.LogFolder))
             {
                 settings.LogFolder = Path.Combine(DefaultFolder, "logs");
+            }
+
+            settings.Baseline ??= new BaselineSettings();
+            if (settings.Baseline.Part is not { Count: > 0 })
+            {
+                settings.Baseline.Part = BaselineSettings.DefaultPart();
+            }
+
+            if (settings.Baseline.Assembly is not { Count: > 0 })
+            {
+                settings.Baseline.Assembly = BaselineSettings.DefaultAssembly();
             }
 
             return settings;

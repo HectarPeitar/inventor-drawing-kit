@@ -6,8 +6,27 @@ package. It grows one function at a time, and a function ships only when the ref
 it.
 
 **What it does today:** adds the `RCG` tab with a `Drawings` panel to the no-document, Part, Assembly
-and Drawing ribbons. The panel carries one support button, `Logs`, which opens the log folder; there
-are no drawing actions yet. It writes a log line per event and reads its settings.
+and Drawing ribbons. The panel carries **Clean up properties**, the first function, and `Logs`, which
+opens the log folder.
+
+**Clean up properties** works on the open part or assembly. It compares the model's iProperties with
+the baseline in `settings.json` and writes what a rule decides: `Part Number` from the filename,
+`Project` from the part number's prefix, `Document Type` from the baseline, `Status` and
+`Revision Number` while the model is unreleased, a missing `Designer` from the baseline, and
+`Title`/`Description` from each other when one is empty. It validates `Finish` (one of the eight in
+the drawing standard) and `Material` (non-empty) and never writes them; `Mass` is never touched. A
+`Part Number` that disagrees with the filename is written from the filename and named in the report;
+the file is never renamed.
+
+In an assembly it asks once whether to clean the referenced parts, then walks the tree: BOM `Normal`
+only, Content Center skipped, one entry per document. Each changed document is one transaction named
+`RCG: Clean up properties`, so one undo restores it. A failure aborts that document and the run
+continues. A progress bar names the document being cleaned, and the report opens from
+`%LOCALAPPDATA%\RCG\DrawingKit\reports\` at the end.
+
+A non-empty `Title`, `Description` or `Designer` is never overwritten: those fields are per model,
+and only the empty ones are filled. `Part Number`, `Project`, `Document Type`, `Status` and
+`Revision Number` are rules, so a mismatch there is corrected.
 
 **What it does not do**
 
@@ -46,13 +65,34 @@ place.
 | Key | Default | Meaning |
 |---|---|---|
 | `logFolder` | `%LOCALAPPDATA%\RCG\DrawingKit\logs` | Where the log files go |
+| `baseline.part` / `baseline.assembly` | below | The template values the clean-up compares against |
+
+| Baseline key | Part | Assembly |
+|---|---|---|
+| `Document Type` | `PARTS DRAWING` | `ASSEMBLY DRAWING` |
+| `Designer` | empty | empty |
+| `Status` | `WorkInProgress` | `WorkInProgress` |
+| `Revision Number` | `0` | `0` |
+| `Title` | empty | empty |
+| `Description` | empty | empty |
+
+The baseline is a snapshot, not a live read of `RCG Part.ipt` and `RCG Assembly.iam`: the add-in
+ships to every user and the templates live on the CAD machine. An empty `Title` or `Description` in
+the baseline means there is no job default. Set `baseline.part.Designer` and
+`baseline.assembly.Designer` to your initials once; the clean-up fills an empty `Designer` from that
+value and never overwrites a non-empty one.
+A non-empty baseline value fills only an empty property. The rule-driven properties (`Part Number`,
+`Project`, `Document Type`, `Status`, `Revision Number`) are corrected when they disagree with the
+baseline or the filename.
 
 A missing file means the defaults. A malformed file is reported in the log, and the defaults are used
 so the add-in still loads.
 
 ## Logs
 
-One file per day, `drawingkit-YYYY-MM-DD.log`, one line per event. Include the relevant line when you
+One file per day, `drawingkit-YYYY-MM-DD.log`, one line per event. The clean-up writes one line per
+document (`Clean up: <name>: N write(s), M note(s)`, or `FAILED` with the reason) and a final line
+naming the report in `%LOCALAPPDATA%\RCG\DrawingKit\reports\`. Include the relevant lines when you
 report a problem.
 
 ## Report a problem

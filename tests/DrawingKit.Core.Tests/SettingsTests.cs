@@ -68,4 +68,51 @@ public sealed class SettingsTests : IDisposable
 
         Assert.Equal(new Settings().LogFolder, Settings.Load(SettingsPath).LogFolder);
     }
+
+    [Fact]
+    public void TheBaselineShipsFilledFromTheTemplates()
+    {
+        var settings = new Settings();
+
+        Assert.Equal("PARTS DRAWING", settings.Baseline.Part["Document Type"]);
+        Assert.Equal("ASSEMBLY DRAWING", settings.Baseline.Assembly["Document Type"]);
+        Assert.Equal("WorkInProgress", settings.Baseline.Part["Status"]);
+        Assert.Equal("0", settings.Baseline.Part["Revision Number"]);
+        Assert.Equal("", settings.Baseline.Part["Designer"]); // no initials are invented; set them once in settings
+    }
+
+    [Fact]
+    public void ACustomizedBaselineRoundTrips()
+    {
+        var settings = new Settings();
+        settings.Baseline.Part["Designer"] = "AB";
+        settings.Baseline.Part["Title"] = "Overbelt magnet frame";
+
+        settings.Save(SettingsPath);
+        var loaded = Settings.Load(SettingsPath);
+
+        Assert.Equal("AB", loaded.Baseline.Part["Designer"]);
+        Assert.Equal("Overbelt magnet frame", loaded.Baseline.Part["Title"]);
+    }
+
+    [Fact]
+    public void AMissingBaselineIsTheShippedDefaults()
+    {
+        File.WriteAllText(SettingsPath, """{ "logFolder": "C:\\logs" }""");
+
+        var loaded = Settings.Load(SettingsPath);
+
+        Assert.Equal("PARTS DRAWING", loaded.Baseline.Part["Document Type"]);
+        Assert.Equal("ASSEMBLY DRAWING", loaded.Baseline.Assembly["Document Type"]);
+    }
+
+    [Fact]
+    public void AnEmptyBaselineSectionIsTheShippedDefaults()
+    {
+        File.WriteAllText(SettingsPath, """{ "baseline": { "part": {} } }""");
+
+        var loaded = Settings.Load(SettingsPath);
+
+        Assert.Equal("PARTS DRAWING", loaded.Baseline.Part["Document Type"]);
+    }
 }
