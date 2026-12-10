@@ -94,7 +94,9 @@ No installer is needed to run the add-in. Build it, copy the output into the cur
 dotnet build src\DrawingKit.AddIn\DrawingKit.AddIn.csproj -c Debug
 ```
 
-Copy everything from `src\DrawingKit.AddIn\bin\Debug\net8.0-windows\` except the `.xml` into
+The output is plain IL and the interop is the same file on every platform, so a build made on another
+machine (or by CI) copies in exactly the same way. Copy everything from
+`src\DrawingKit.AddIn\bin\Debug\net8.0-windows\` except the `.xml` into
 `%APPDATA%\Autodesk\Inventor 2026\Addins\`, and copy `stdole.dll` there from
 `%PROGRAMFILES%\Autodesk\Inventor 2026\Bin\`. Then copy
 [`installer\RCG.DrawingKit.Inventor.addin`](installer/RCG.DrawingKit.Inventor.addin) into the same
