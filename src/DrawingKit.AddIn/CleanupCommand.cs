@@ -151,6 +151,32 @@ internal sealed class CleanupCommand
             string.Equals(document.FullFileName, candidate.FullFileName, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// The settings baseline, with Inventor's own user name as the Designer when the file has none:
+    /// Application Options → General → User name is the person drawing, which is what Designer means.
+    /// </summary>
+    private Dictionary<string, string> BaselineFor(DocumentKind kind)
+    {
+        var baseline = new Dictionary<string, string>(_settings.Baseline.For(kind), StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(baseline.GetValueOrDefault("Designer")))
+        {
+            try
+            {
+                var userName = _application.UserName;
+                if (!string.IsNullOrWhiteSpace(userName))
+                {
+                    baseline["Designer"] = userName;
+                }
+            }
+            catch
+            {
+                // A missing user name leaves the baseline as it is; Core then reports the empty Designer.
+            }
+        }
+
+        return baseline;
+    }
+
     private Outcome CleanOne(Document document)
     {
         var name = NameOf(document);
@@ -165,9 +191,10 @@ internal sealed class CleanupCommand
                 ? DocumentKind.Assembly
                 : DocumentKind.Part;
             var actions = PropertyBaseline.Compare(
+                kind,
                 document.FullFileName,
                 ReadProperties(document),
-                _settings.Baseline.For(kind));
+                BaselineFor(kind));
             var writes = actions.Where(action => action.Write).ToList();
             if (writes.Count == 0)
             {

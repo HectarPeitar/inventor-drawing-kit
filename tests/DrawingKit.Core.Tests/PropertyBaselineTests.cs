@@ -13,6 +13,7 @@ public sealed class PropertyBaselineTests
     public void PartNumberMismatchIsWrittenFromTheFilename()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Part Number", "26001-0000-001")),
             PartBaseline);
@@ -26,6 +27,7 @@ public sealed class PropertyBaselineTests
     public void PartNumberAlreadyMatchingTheFilenameIsNotAnAction()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Part Number", "26001-0000-000")),
             PartBaseline);
@@ -37,6 +39,7 @@ public sealed class PropertyBaselineTests
     public void DocumentTypeOutsideTheBaselineIsWrittenFromTheBaseline()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Document Type", "DRAWING")),
             PartBaseline);
@@ -50,6 +53,7 @@ public sealed class PropertyBaselineTests
     public void MissingDocumentTypeIsWrittenFromTheBaseline()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(),
             PartBaseline);
@@ -64,6 +68,7 @@ public sealed class PropertyBaselineTests
     {
         var withDesigner = new Dictionary<string, string>(PartBaseline) { ["Designer"] = "RG" };
         var empty = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(),
             withDesigner);
@@ -72,6 +77,7 @@ public sealed class PropertyBaselineTests
         Assert.Equal("RG", action.Value);
 
         var named = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Designer", "AB")),
             withDesigner);
@@ -82,6 +88,7 @@ public sealed class PropertyBaselineTests
     public void ProjectIsDerivedFromThePartNumberPrefix()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0011-001.ipt",
             Actual(("Project", "2600")),
             PartBaseline);
@@ -95,6 +102,7 @@ public sealed class PropertyBaselineTests
     public void AProjectWithoutAPrefixIsReportedNotGuessed()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001.ipt",
             Actual(),
             PartBaseline);
@@ -108,6 +116,7 @@ public sealed class PropertyBaselineTests
     public void UnreleasedStatusAndRevisionAreSetFromTheBaseline()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Status", ""), ("Revision Number", "")),
             PartBaseline);
@@ -120,6 +129,7 @@ public sealed class PropertyBaselineTests
     public void PendingStatusIsNotReset()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Status", "Pending"), ("Revision Number", "0")),
             PartBaseline);
@@ -134,6 +144,7 @@ public sealed class PropertyBaselineTests
     public void ANonZeroRevisionIsNotReset()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Status", "WorkInProgress"), ("Revision Number", "A")),
             PartBaseline);
@@ -148,6 +159,7 @@ public sealed class PropertyBaselineTests
     public void AnEmptyDescriptionIsFilledFromTheTitle()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Title", "Overbelt magnet frame"), ("Description", "")),
             PartBaseline);
@@ -161,6 +173,7 @@ public sealed class PropertyBaselineTests
     public void AnEmptyTitleIsFilledFromTheDescription()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Title", ""), ("Description", "Overbelt magnet frame")),
             PartBaseline);
@@ -174,6 +187,7 @@ public sealed class PropertyBaselineTests
     public void AFullTitleThatDisagreesWithTheDescriptionIsReportedNotOverwritten()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Title", "Overbelt magnet frame"), ("Description", "Frame")),
             PartBaseline);
@@ -187,6 +201,7 @@ public sealed class PropertyBaselineTests
     public void FinishOutsideTheVocabularyIsRefused()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Finish", "Blue")),
             PartBaseline);
@@ -200,6 +215,7 @@ public sealed class PropertyBaselineTests
     public void OneOfTheEightFinishesIsAccepted()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Finish", "BARE")),
             PartBaseline);
@@ -211,6 +227,7 @@ public sealed class PropertyBaselineTests
     public void EmptyMaterialIsRefused()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(("Material", "")),
             PartBaseline);
@@ -220,9 +237,22 @@ public sealed class PropertyBaselineTests
     }
 
     [Fact]
+    public void EmptyMaterialOnAnAssemblyIsNotAProblem()
+    {
+        var actions = PropertyBaseline.Compare(
+            DocumentKind.Assembly,
+            @"C:\jobs\26001-0010-001.iam",
+            Actual(("Material", "")),
+            BaselineSettings.DefaultAssembly());
+
+        Assert.DoesNotContain(actions, candidate => candidate.Property == "Material");
+    }
+
+    [Fact]
     public void AFullyCorrectModelHasNoActions()
     {
         var actions = PropertyBaseline.Compare(
+            DocumentKind.Part,
             @"C:\jobs\26001-0000-000.ipt",
             Actual(
                 ("Part Number", "26001-0000-000"),

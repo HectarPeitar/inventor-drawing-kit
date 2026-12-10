@@ -25,6 +25,7 @@ public static class PropertyBaseline
     };
 
     public static IReadOnlyList<PropertyAction> Compare(
+        DocumentKind kind,
         string fileName,
         IReadOnlyDictionary<string, string> actual,
         IReadOnlyDictionary<string, string> baseline)
@@ -36,7 +37,7 @@ public static class PropertyBaseline
         CompareTitleAndDescription(actual, baseline, actions);
         CompareDesigner(actual, baseline, actions);
         CompareStatusAndRevision(actual, baseline, actions);
-        CompareFinishAndMaterial(actual, actions);
+        CompareFinishAndMaterial(kind, actual, actions);
         return actions;
     }
 
@@ -92,6 +93,7 @@ public static class PropertyBaseline
     }
 
     private static void CompareFinishAndMaterial(
+        DocumentKind kind,
         IReadOnlyDictionary<string, string> actual,
         List<PropertyAction> actions)
     {
@@ -109,7 +111,8 @@ public static class PropertyBaseline
                 false));
         }
 
-        if (string.IsNullOrWhiteSpace(Get(actual, "Material")))
+        // An assembly has no material of its own; the parts carry it. Flagging it there is noise.
+        if (kind == DocumentKind.Part && string.IsNullOrWhiteSpace(Get(actual, "Material")))
         {
             actions.Add(new PropertyAction("Material", null, "Material is empty", false));
         }
